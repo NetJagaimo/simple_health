@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="簡單健康">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>簡單健康</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #222; --muted: #888; --line: #e6e3dd;
+    --green: #3aa76d; --green-bg: #dff3e7;
+    --white: #b9b4aa; --white-bg: #f1efea;
+    --red: #e0533d; --red-bg: #fbe1dc;
+    --accent: #2f6fdf;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
+  main { max-width: 520px; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px); }
+  .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; letter-spacing: .04em; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+  /* date bar */
+  .datebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .datebar button.arrow { width: 44px; height: 44px; border-radius: 12px; font-size: 22px; background: var(--card); }
+  .datebar button.arrow:disabled { opacity: .3; }
+  .datebar .label { text-align: center; }
+  .datebar .label b { display: block; font-size: 20px; }
+  .datebar .label span { font-size: 13px; color: var(--muted); }
+  .datebar .label .today-link { color: var(--accent); font-size: 13px; padding: 2px 6px; }
+
+  /* diet */
+  .diet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .diet button { border-radius: 14px; padding: 12px 4px; border: 2px solid transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; }
+  .diet .dot { width: 34px; height: 34px; border-radius: 50%; }
+  .diet [data-v=low]  { background: var(--green-bg); } .diet [data-v=low]  .dot { background: var(--green); }
+  .diet [data-v=even] { background: var(--white-bg); } .diet [data-v=even] .dot { background: #fff; border: 2px solid var(--white); }
+  .diet [data-v=high] { background: var(--red-bg); }   .diet [data-v=high] .dot { background: var(--red); }
+  .diet button.on { border-color: var(--ink); font-weight: 600; }
+
+  /* exercise */
+  .ex { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .ex button { border-radius: 14px; padding: 10px 2px; background: var(--white-bg);
+    display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; border: 2px solid transparent; }
+  .ex button .e { font-size: 28px; filter: grayscale(1); opacity: .45; }
+  .ex button.on { background: #e3ecfd; border-color: var(--accent); font-weight: 600; }
+  .ex button.on .e { filter: none; opacity: 1; }
+
+  /* weight */
+  .weight { display: flex; gap: 8px; align-items: center; }
+  .weight input { flex: 1; min-width: 0; font: inherit; font-size: 22px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .weight .unit { color: var(--muted); }
+  .weight button { padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; }
+  .weight button.ghost { background: var(--white-bg); color: var(--ink); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 1em; }
+
+  /* chart */
+  .stats { display: flex; gap: 16px; margin-bottom: 8px; font-size: 14px; }
+  .stats b { font-size: 18px; }
+  .down { color: var(--green); } .up { color: var(--red); }
+  svg.chart { width: 100%; height: 150px; display: block; }
+  .ranges { display: flex; gap: 6px; margin-top: 6px; }
+  .ranges button { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--white-bg); }
+  .ranges button.on { background: var(--ink); color: #fff; }
+
+  /* calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-head b { font-size: 16px; }
+  .cal-head button { width: 36px; height: 36px; border-radius: 10px; background: var(--white-bg); font-size: 18px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal .wd { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
+  .cal .d { aspect-ratio: 1; border-radius: 10px; background: #faf9f6; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 13px; position: relative; padding: 0; }
+  .cal .d.low { background: var(--green-bg); } .cal .d.even { background: var(--white-bg); } .cal .d.high { background: var(--red-bg); }
+  .cal .d .n { line-height: 1; }
+  .cal .d .em { font-size: 11px; line-height: 1.1; min-height: 12px; letter-spacing: -2px; }
+  .cal .d .w { position: absolute; top: 3px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .cal .d.sel { outline: 2px solid var(--ink); }
+  .cal .d.today .n { font-weight: 700; text-decoration: underline; }
+  .cal .d.future { opacity: .35; pointer-events: none; }
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: #555; }
+  .summary span i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+
+  /* backup */
+  .backup { display: flex; gap: 8px; flex-wrap: wrap; }
+  .backup button, .backup label { flex: 1; text-align: center; padding: 12px; border-radius: 12px;
+    background: var(--white-bg); font-size: 15px; cursor: pointer; }
+  .backup input { display: none; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div class="datebar">
+    <button class="arrow" id="prevDay" aria-label="前一天">‹</button>
+    <div class="label">
+      <b id="dateText"></b>
+      <span id="dateSub"></span>
+    </div>
+    <button class="arrow" id="nextDay" aria-label="後一天">›</button>
+  </div>
+
+  <section class="card">
+    <h2>今天吃得</h2>
+    <div class="diet" id="diet">
+      <button data-v="low"><span class="dot"></span>低於消耗</button>
+      <button data-v="even"><span class="dot"></span>持平</button>
+      <button data-v="high"><span class="dot"></span>高於消耗</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>運動</h2>
+    <div class="ex" id="ex"></div>
+  </section>
+
+  <section class="card">
+    <h2>體重（想到再記）</h2>
+    <div class="weight">
+      <input id="weightInput" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="—">
+      <span class="unit">kg</span>
+      <button id="saveWeight">記錄</button>
+    </div>
+    <div class="hint" id="weightHint"></div>
+  </section>
+
+  <section class="card">
+    <h2>體重趨勢</h2>
+    <div class="stats" id="stats"></div>
+    <svg class="chart" id="chart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg>
+    <div class="ranges" id="ranges">
+      <button data-r="30">30 天</button>
+      <button data-r="90">90 天</button>
+      <button data-r="365">1 年</button>
+      <button data-r="0">全部</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cal-head">
+      <button id="prevMonth" aria-label="上個月">‹</button>
+      <b id="monthText"></b>
+      <button id="nextMonth" aria-label="下個月">›</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <section class="card">
+    <h2>備份</h2>
+    <div class="backup">
+      <button id="exportBtn">匯出備份</button>
+      <label>匯入備份<input type="file" id="importFile" accept="application/json,.json"></label>
+    </div>
+    <div class="hint" id="backupHint"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'simple_health_v1';
+  const EXERCISES = [
+    { id: 'walk', icon: '🚶', name: '走路' },
+    { id: 'gym',  icon: '🏋️', name: '健身' },
+    { id: 'hike', icon: '⛰️', name: '爬山' },
+    { id: 'swim', icon: '🏊', name: '游泳' },
+  ];
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
+  const $ = id => document.getElementById(id);
+
+  // ---------- storage ----------
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && d.days) return d;
+    } catch (e) {}
+    return { version: 1, days: {} };
+  }
+  let data = load();
+  function save() {
+    data.updatedAt = new Date().toISOString();
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+  function day(key) { return data.days[key] || {}; }
+  function setDay(key, patch) {
+    const d = Object.assign({}, day(key), patch);
+    if (!d.diet) delete d.diet;
+    if (!d.ex || !d.ex.length) delete d.ex;
+    if (d.weight == null) delete d.weight;
+    if (Object.keys(d).length) data.days[key] = d; else delete data.days[key];
+    save();
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const today = () => ymd(new Date());
+
+  let sel = today();
+  let viewMonth = sel.slice(0, 7);
+  let range = Number(localStorage.getItem(KEY + '_range') || 90);
+
+  // ---------- UI ----------
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  $('ex').innerHTML = EXERCISES.map(e =>
+    `<button data-id="${e.id}"><span class="e">${e.icon}</span>${e.name}</button>`).join('');
+
+  function renderDay() {
+    const t = today();
+    const d = parse(sel);
+    $('dateText').textContent = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${WD[d.getDay()]}）`;
+    const diff = Math.round((parse(t) - d) / 86400000);
+    $('dateSub').innerHTML = diff === 0 ? '今天'
+      : `${diff === 1 ? '昨天' : diff + ' 天前'} <button class="today-link" id="goToday">回到今天</button>`;
+    const g = $('goToday'); if (g) g.onclick = () => select(today());
+    $('nextDay').disabled = sel >= t;
+
+    const rec = day(sel);
+    document.querySelectorAll('#diet button').forEach(b => b.classList.toggle('on', rec.diet === b.dataset.v));
+    document.querySelectorAll('#ex button').forEach(b => b.classList.toggle('on', (rec.ex || []).includes(b.dataset.id)));
+
+    $('weightInput').value = rec.weight != null ? rec.weight : '';
+    const last = lastWeightBefore(sel);
+    $('weightHint').textContent = rec.weight != null
+      ? '已記錄，可修改或清空後按記錄刪除'
+      : last ? `上次：${last.w} kg（${last.k.slice(5).replace('-', '/')}）` : '';
+  }
+
+  function weights() {
+    return Object.keys(data.days).sort().filter(k => data.days[k].weight != null)
+      .map(k => ({ k, w: data.days[k].weight }));
+  }
+  function lastWeightBefore(key) {
+    const ws = weights().filter(x => x.k < key);
+    return ws[ws.length - 1];
+  }
+
+  function renderChart() {
+    document.querySelectorAll('#ranges button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === range));
+    let ws = weights();
+    const svg = $('chart');
+    const all = ws;
+    if (range) { const from = addDays(today(), -range); ws = ws.filter(x => x.k >= from); }
+
+    const latest = all[all.length - 1];
+    let html = '';
+    if (latest) {
+      html += `<div>最新 <b>${latest.w}</b> kg</div>`;
+      if (ws.length >= 2) {
+        const delta = +(ws[ws.length - 1].w - ws[0].w).toFixed(1);
+        const cls = delta < 0 ? 'down' : delta > 0 ? 'up' : '';
+        html += `<div>區間變化 <b class="${cls}">${delta > 0 ? '+' : ''}${delta}</b> kg</div>`;
+      }
+    }
+    $('stats').innerHTML = html;
+
+    if (ws.length < 2) {
+      svg.innerHTML = `<text x="160" y="80" text-anchor="middle" fill="#aaa" font-size="13">${
+        ws.length ? '再多記一筆就能看到趨勢' : '還沒有體重紀錄'}</text>`;
+      return;
+    }
+    const W = 320, H = 150, P = { l: 34, r: 8, t: 10, b: 20 };
+    const t0 = parse(ws[0].k).getTime(), t1 = parse(ws[ws.length - 1].k).getTime();
+    let lo = Math.min(...ws.map(x => x.w)), hi = Math.max(...ws.map(x => x.w));
+    if (hi - lo < 2) { const m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
+    lo = Math.floor(lo); hi = Math.ceil(hi);
+    const x = k => P.l + (t1 === t0 ? 0.5 : (parse(k).getTime() - t0) / (t1 - t0)) * (W - P.l - P.r);
+    const y = w => P.t + (hi - w) / (hi - lo) * (H - P.t - P.b);
+    let s = '';
+    const steps = 4;
+    for (let i = 0; i <= steps; i++) {
+      const v = lo + (hi - lo) * i / steps, yy = y(v);
+      s += `<line x1="${P.l}" x2="${W - P.r}" y1="${yy}" y2="${yy}" stroke="#eee"/>`;
+      s += `<text x="${P.l - 4}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#999">${+v.toFixed(1)}</text>`;
+    }
+    const fmt = k => k.slice(5).replace('-', '/');
+    s += `<text x="${P.l}" y="${H - 4}" font-size="10" fill="#999">${fmt(ws[0].k)}</text>`;
+    s += `<text x="${W - P.r}" y="${H - 4}" font-size="10" fill="#999" text-anchor="end">${fmt(ws[ws.length - 1].k)}</text>`;
+    s += `<polyline fill="none" stroke="#2f6fdf" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${
+      ws.map(p => `${x(p.k)},${y(p.w)}`).join(' ')}"/>`;
+    if (ws.length <= 60) s += ws.map(p => `<circle cx="${x(p.k)}" cy="${y(p.w)}" r="2.5" fill="#2f6fdf"/>`).join('');
+    svg.innerHTML = s;
+  }
+
+  function renderCal() {
+    const [Y, M] = viewMonth.split('-').map(Number);
+    $('monthText').textContent = `${Y} 年 ${M} 月`;
+    $('nextMonth').disabled = viewMonth >= today().slice(0, 7);
+    const first = new Date(Y, M - 1, 1);
+    const daysIn = new Date(Y, M, 0).getDate();
+    const t = today();
+    let h = WD.map(w => `<div class="wd">${w}</div>`).join('');
+    for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+    const cnt = { low: 0, even: 0, high: 0, ex: 0 };
+    for (let dd = 1; dd <= daysIn; dd++) {
+      const k = `${Y}-${pad(M)}-${pad(dd)}`;
+      const r = day(k);
+      if (r.diet) cnt[r.diet]++;
+      if (r.ex && r.ex.length) cnt.ex++;
+      const em = (r.ex || []).map(id => (EXERCISES.find(e => e.id === id) || {}).icon || '').join('');
+      const cls = ['d', r.diet || '', k === sel ? 'sel' : '', k === t ? 'today' : '', k > t ? 'future' : ''].join(' ');
+      h += `<button class="${cls}" data-k="${k}">${r.weight != null ? '<i class="w"></i>' : ''}<span class="n">${dd}</span><span class="em">${em}</span></button>`;
+    }
+    $('cal').innerHTML = h;
+    $('summary').innerHTML =
+      `<span><i style="background:var(--green)"></i>低於 ${cnt.low}</span>` +
+      `<span><i style="background:#fff;border:1px solid var(--white)"></i>持平 ${cnt.even}</span>` +
+      `<span><i style="background:var(--red)"></i>高於 ${cnt.high}</span>` +
+      `<span>運動 ${cnt.ex} 天</span>`;
+  }
+
+  function renderAll() { renderDay(); renderChart(); renderCal(); }
+
+  function select(k) {
+    if (k > today()) return;
+    sel = k; viewMonth = k.slice(0, 7); renderAll();
+  }
+
+  // ---------- events ----------
+  $('prevDay').onclick = () => select(addDays(sel, -1));
+  $('nextDay').onclick = () => select(addDays(sel, 1));
+
+  $('diet').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const v = b.dataset.v;
+    setDay(sel, { diet: day(sel).diet === v ? undefined : v });
+    renderDay(); renderCal();
+  };
+
+  $('ex').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.id;
+    const cur = day(sel).ex || [];
+    const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+    setDay(sel, { ex: next });
+    renderDay(); renderCal();
+  };
+
+  function saveWeight() {
+    const raw = $('weightInput').value.trim();
+    if (raw === '') {
+      if (day(sel).weight != null) { setDay(sel, { weight: undefined }); toast('已刪除這天的體重'); }
+    } else {
+      const w = Math.round(parseFloat(raw) * 10) / 10;
+      if (!(w >= 20 && w <= 300)) { toast('體重數字怪怪的'); return; }
+      setDay(sel, { weight: w }); toast(`已記錄 ${w} kg`);
+    }
+    $('weightInput').blur();
+    renderAll();
+  }
+  $('saveWeight').onclick = saveWeight;
+  $('weightInput').onkeydown = e => { if (e.key === 'Enter') saveWeight(); };
+
+  $('ranges').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    range = Number(b.dataset.r); localStorage.setItem(KEY + '_range', range); renderChart();
+  };
+
+  $('prevMonth').onclick = () => {
+    const [Y, M] = viewMonth.split('-').map(Number);
+    const d = new Date(Y, M - 2, 1); viewMonth = ymd(d).slice(0, 7); renderCal();
+  };
+  $('nextMonth').onclick = () => {
+    const [Y, M] = viewMonth.split('-').map(Number);
+    const d = new Date(Y, M, 1); viewMonth = ymd(d).slice(0, 7); renderCal();
+  };
+  $('cal').onclick = e => {
+    const b = e.target.closest('button.d'); if (!b) return;
+    select(b.dataset.k);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // ---------- backup ----------
+  function updateBackupHint() {
+    const n = Object.keys(data.days).length;
+    const last = localStorage.getItem(KEY + '_lastExport');
+    $('backupHint').textContent = `共 ${n} 天的紀錄` +
+      (last ? `，上次匯出：${last.slice(0, 10)}` : '，還沒匯出過');
+  }
+
+  $('exportBtn').onclick = async () => {
+    const name = `simple-health-${today()}.json`;
+    const json = JSON.stringify(data, null, 1);
+    const file = new File([json], name, { type: 'application/json' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      localStorage.setItem(KEY + '_lastExport', new Date().toISOString());
+      updateBackupHint();
+    } catch (err) {
+      if (err.name !== 'AbortError') toast('匯出失敗：' + err.message);
+    }
+  };
+
+  $('importFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const incoming = JSON.parse(await f.text());
+      if (!incoming || typeof incoming.days !== 'object') throw new Error('格式不符');
+      const n = Object.keys(incoming.days).length;
+      const mode = confirm(`備份裡有 ${n} 天的紀錄。\n\n按「確定」= 合併（同一天以備份為準）\n按「取消」= 不匯入`);
+      if (!mode) return;
+      for (const [k, v] of Object.entries(incoming.days)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') data.days[k] = v;
+      }
+      save(); renderAll(); updateBackupHint(); toast(`已匯入 ${n} 天`);
+    } catch (err) {
+      toast('匯入失敗：' + err.message);
+    }
+  };
+
+  // refresh when returning to the app on a new day
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') renderAll();
+  });
+
+  renderAll();
+  updateBackupHint();
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
