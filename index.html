@@ -83,9 +83,9 @@
   .cal-head button { width: 36px; height: 36px; border-radius: 10px; background: var(--white-bg); font-size: 18px; }
   .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .cal .wd { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
-  .cal .d { aspect-ratio: 1; border-radius: 10px; background: #faf9f6; display: flex; flex-direction: column;
+  .cal .d { aspect-ratio: 1; border-radius: 10px; background: transparent; display: flex; flex-direction: column;
     align-items: center; justify-content: center; font-size: 13px; position: relative; padding: 0; }
-  .cal .d.low { background: var(--green-bg); } .cal .d.even { background: var(--white-bg); } .cal .d.high { background: var(--red-bg); }
+  .cal .d.low { background: var(--green-bg); } .cal .d.even { background: #e8e5de; box-shadow: inset 0 0 0 1.5px var(--white); } .cal .d.high { background: var(--red-bg); }
   .cal .d .n { line-height: 1; }
   .cal .d .em { font-size: 11px; line-height: 1.1; min-height: 12px; letter-spacing: -2px; }
   .cal .d .w { position: absolute; top: 3px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
@@ -181,8 +181,8 @@
 <script>
 (() => {
   // Bump both on every release (and VERSION in sw.js to match).
-  const APP_VERSION = 'v3';
-  const APP_BUILT = '2026-12-07 16:38';
+  const APP_VERSION = 'v4';
+  const APP_BUILT = '2026-12-07 21:13';
   const KEY = 'simple_health_v1';
   const EXERCISES = [
     { id: 'walk', icon: '🚶', name: '走路' },
@@ -336,7 +336,7 @@
     $('cal').innerHTML = h;
     $('summary').innerHTML =
       `<span><i style="background:var(--green)"></i>低於 ${cnt.low}</span>` +
-      `<span><i style="background:#fff;border:1px solid var(--white)"></i>持平 ${cnt.even}</span>` +
+      `<span><i style="background:#e8e5de;border:1.5px solid var(--white)"></i>持平 ${cnt.even}</span>` +
       `<span><i style="background:var(--red)"></i>高於 ${cnt.high}</span>` +
       `<span>運動 ${cnt.ex} 天</span>`;
   }
