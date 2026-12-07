@@ -23,7 +23,10 @@
   html, body { margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.4 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
   main { max-width: 520px; margin: 0 auto;
-    padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 28px); }
+    padding: calc(env(safe-area-inset-top) + 24px) 14px calc(env(safe-area-inset-bottom) + 28px); }
+  /* solid band behind the status bar so scrolled text never sits in the blurred top edge */
+  .topcover { position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    height: calc(env(safe-area-inset-top) + 8px); background: var(--bg); }
   .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
     box-shadow: 0 1px 2px rgba(0,0,0,.04); }
   h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 10px; letter-spacing: .04em; }
@@ -105,6 +108,7 @@
 </style>
 </head>
 <body>
+<div class="topcover"></div>
 <main>
   <div class="datebar">
     <button class="arrow" id="prevDay" aria-label="前一天">‹</button>
