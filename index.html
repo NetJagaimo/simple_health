@@ -101,6 +101,7 @@
     background: var(--white-bg); font-size: 15px; cursor: pointer; }
   .backup input { display: none; }
 
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; }
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
     background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px;
     opacity: 0; transition: opacity .2s; pointer-events: none; }
@@ -173,11 +174,15 @@
     </div>
     <div class="hint" id="backupHint"></div>
   </section>
+  <footer>版本 <span id="appVersion"></span> · 上版 <span id="appBuilt"></span></footer>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
+  // Bump both on every release (and VERSION in sw.js to match).
+  const APP_VERSION = 'v3';
+  const APP_BUILT = '2026-12-07 16:38';
   const KEY = 'simple_health_v1';
   const EXERCISES = [
     { id: 'walk', icon: '🚶', name: '走路' },
@@ -448,6 +453,8 @@
     if (document.visibilityState === 'visible') renderAll();
   });
 
+  $('appVersion').textContent = APP_VERSION;
+  $('appBuilt').textContent = APP_BUILT;
   renderAll();
   updateBackupHint();
 
